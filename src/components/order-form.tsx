@@ -73,19 +73,22 @@ export function OrderForm() {
 
     setIsSubmitting(true);
     try {
-      const docRef = await addDoc(collection(db, "orders"), {
+      // Attempt to save the order to Firestore
+      const ordersCollection = collection(db, "orders");
+      const docRef = await addDoc(ordersCollection, {
         ...data,
         products: selectedProducts,
         status: "pending",
         createdAt: serverTimestamp(),
       });
+      
       setOrderId(docRef.id);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
-      console.error("Error adding document: ", error);
+      console.error("Error submitting order:", error);
       toast({
         title: "Submission failed",
-        description: "There was an error saving your order. Please try again.",
+        description: "There was an error saving your order. Check your connection and try again.",
         variant: "destructive",
       });
     } finally {
@@ -134,7 +137,6 @@ export function OrderForm() {
       </section>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
-        {/* Section B: Product Selection */}
         <section className="space-y-6">
           <div className="flex items-center gap-2 border-b border-primary/10 pb-2">
             <ShoppingBag className="h-5 w-5 text-primary" />
@@ -146,7 +148,6 @@ export function OrderForm() {
           )}
         </section>
 
-        {/* Section C: Customer Info */}
         <section className="space-y-6">
           <div className="flex items-center gap-2 border-b border-primary/10 pb-2">
             <User className="h-5 w-5 text-primary" />
@@ -230,7 +231,6 @@ export function OrderForm() {
           </div>
         </section>
 
-        {/* Section D: Delivery Preferences */}
         <section className="space-y-6">
           <div className="flex items-center gap-2 border-b border-primary/10 pb-2">
             <Truck className="h-5 w-5 text-primary" />
@@ -275,7 +275,6 @@ export function OrderForm() {
           {errors.deliveryType && <p className="text-xs text-destructive">{errors.deliveryType.message}</p>}
         </section>
 
-        {/* Sticky Submit Button */}
         <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-md border-t border-primary/10 z-50">
           <div className="max-w-xl mx-auto">
             <Button

@@ -1,0 +1,35 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "lilly-noire",
+      "description": "Lilly Dress Noire",
+      "imageUrl": "https://picsum.photos/seed/lilly1/600/800",
+      "imageHint": "black dress"
+    },
+    {
+      "id": "lilly-pink",
+      "description": "Lilly Dress Pink",
+      "imageUrl": "https://picsum.photos/seed/lilly2/600/800",
+      "imageHint": "pink dress"
+    },
+    {
+      "id": "lilly-blue",
+      "description": "Lilly Dress BLUE",
+      "imageUrl": "https://picsum.photos/seed/lilly3/600/800",
+      "imageHint": "blue dress"
+    },
+    {
+      "id": "vintage-pink",
+      "description": "VINTAGE DRESS PINK",
+      "imageUrl": "https://picsum.photos/seed/vintage1/600/800",
+      "imageHint": "vintage pink"
+    },
+    {
+      "id": "vintage-noir",
+      "description": "VINTAGE DRESS NOIR",
+      "imageUrl": "https://picsum.photos/seed/vintage2/600/800",
+      "imageHint": "vintage black"
+    }
+  ]
+}

@@ -1,65 +1,76 @@
-
 "use client";
 
-import Image from "next/image";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Card, CardContent } from "@/components/ui/card";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { db } from "@/lib/firebase";
+import { collection, onSnapshot } from "firebase/firestore";
 
-const PRODUCTS = [
-  { id: "lilly-noire", name: "Lilly Dress Noire", price: 4900 },
-  { id: "lilly-pink", name: "Lilly Dress Pink", price: 4900 },
-  { id: "lilly-blue", name: "Lilly Dress BLUE", price: 4900 },
-  { id: "vintage-pink", name: "VINTAGE DRESS PINK", price: 4000 },
-  { id: "vintage-noir", name: "VINTAGE DRESS NOIR", price: 4000 },
-];
-
-interface ProductGridProps {
-  selectedProducts: string[];
-  onToggle: (id: string) => void;
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  imageUrl?: string;
 }
 
-export function ProductGrid({ selectedProducts, onToggle }: ProductGridProps) {
+export function ProductGrid({ selectedProducts = [], onToggleProduct, selectedId, onSelect }: any) {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, "products"), (snapshot) => {
+      const items = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          name: data.name || "",
+          price: Number(data.price) || 0,
+          imageUrl: data.imageUrl || ""
+        };
+      });
+      setProducts(items);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) return <div className="text-center p-6 text-gray-500">جاري تحميل المنتجات...</div>;
+  if (products.length === 0) return <div className="text-center p-6 text-gray-500">لا توجد منتجات حالياً.</div>;
+
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
-      {PRODUCTS.map((product) => {
-        const image = PlaceHolderImages.find((img) => img.id === product.id);
-        const isSelected = selectedProducts.includes(product.id);
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 p-4" dir="rtl">
+      {products.map((product) => {
+        const isSelected = 
+          selectedProducts.includes(product.id) || 
+          selectedId === product.id ||
+          selectedProducts.includes(product.name);
+
+        const handleCardClick = () => {
+          if (onToggleProduct) onToggleProduct(product.id);
+          if (onSelect) onSelect(product.id);
+        };
 
         return (
           <Card
             key={product.id}
+            onClick={handleCardClick}
             className={cn(
-              "overflow-hidden cursor-pointer transition-all duration-300 border-2 group",
-              isSelected ? "border-accent ring-2 ring-accent/20" : "border-transparent hover:border-accent/30"
+              "relative overflow-hidden border rounded-xl cursor-pointer transition-all select-none bg-white",
+              isSelected ? "border-black ring-1 ring-black" : "border-gray-200 hover:border-gray-300"
             )}
-            onClick={() => onToggle(product.id)}
           >
-            <div className="relative aspect-[3/4] overflow-hidden">
-              <Image
-                src={image?.imageUrl || ""}
-                alt={product.name}
-                fill
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                data-ai-hint={image?.imageHint}
-              />
-              <div className="absolute top-2 right-2 z-10">
-                <div className={cn(
-                  "h-6 w-6 rounded-full border-2 flex items-center justify-center transition-colors shadow-sm",
-                  isSelected ? "bg-accent border-accent" : "bg-white/80 border-white"
-                )}>
-                  {isSelected && <div className="h-2 w-2 rounded-full bg-white" />}
+            <div className="relative aspect-[3/4] w-full bg-gray-100 flex items-center justify-center overflow-hidden">
+              {product.imageUrl && product.imageUrl.trim() !== "" ? (
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="object-cover w-full h-full"
+                />
+              ) : (
+                <div className="text-gray-400 font-medium text-sm md:text-base bg-gray-100 w-full h-full flex items-center justify-center">
+                  قريباً
                 </div>
-              </div>
-            </div>
-            <CardContent className="p-3 bg-white">
-              <h3 className="text-sm font-semibold truncate font-headline">{product.name}</h3>
-              <p className="text-accent font-bold mt-1 text-sm">{product.price} DA</p>
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
-  );
-}
+              )}
+              
+              {isSelected && (
